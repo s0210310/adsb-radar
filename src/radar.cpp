@@ -79,17 +79,8 @@ void drawGrid(Canvas& g, int range) {
 
 // Draws the part of a line inside the outer ring; coordinates are from the centre.
 void lineInCircle(Canvas& g, float x0, float y0, float x1, float y1, uint32_t colour) {
-  float dx = x1 - x0, dy = y1 - y0;
-  float a = dx * dx + dy * dy;
-  if (a <= 0) return;
-  float b = x0 * dx + y0 * dy, c = x0 * x0 + y0 * y0 - (R - 1) * (R - 1);
-  float root = b * b - a * c;
-  if (root <= 0) return;  // misses the circle
-  root = sqrtf(root);
-  float from = std::max(0.0f, (-b - root) / a), to = std::min(1.0f, (-b + root) / a);
-  if (from >= to) return;
-  g.drawLine(lroundf(CX + x0 + from * dx), lroundf(CY + y0 + from * dy),
-             lroundf(CX + x0 + to * dx), lroundf(CY + y0 + to * dy), colour);
+  if (clipToCircle(x0, y0, x1, y1, R - 1))
+    g.drawLine(lroundf(CX + x0), lroundf(CY + y0), lroundf(CX + x1), lroundf(CY + y1), colour);
 }
 
 // Shapes are drawn from triangles in pixels: x to the right wing, y towards the nose.
@@ -372,6 +363,12 @@ void Radar::draw(Canvas& g, const AircraftList& list, uint32_t now) {
 
   g.fillScreen(BLACK);
   drawSweep(g, now);
+  if (outlines_) {
+    outline_.prepare(homeLat_, homeLon_, rangeNm(), R - 1);
+    outline_.each([&](int x0, int y0, int x1, int y1, bool coast) {
+      g.drawLine(CX + x0, CY + y0, CX + x1, CY + y1, coast ? COAST : BORDER);
+    });
+  }
   drawGrid(g, range());
   if (followedHex_[0]) drawTrack(g, followed >= 0 ? &blips[followed] : nullptr, followedHex_);
   if (selected >= 0 && selected != followed) drawTrack(g, &blips[selected], selectedHex_);

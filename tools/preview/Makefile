@@ -12,7 +12,7 @@ LIB_CPP := $(shell find $(LGFX)/lgfx/v1 -name '*.cpp' -not -path '*/platforms/*'
 LIB_C   := $(shell find $(LGFX)/lgfx/utility $(LGFX)/lgfx/Fonts -name '*.c')
 APP     := main.cpp $(addprefix $(ROOT)/src/,radar.cpp aircraft.cpp simulator.cpp \
            feed_parser.cpp settings.cpp screens.cpp \
-           tracks.cpp trace.cpp palette.cpp photo.cpp)
+           tracks.cpp trace.cpp palette.cpp photo.cpp outline.cpp)
 
 LIB_OBJ := $(patsubst $(LGFX)/%,$(OUT)/obj/lib/%.o,$(LIB_CPP) $(LIB_C))
 APP_OBJ := $(patsubst %,$(OUT)/obj/app/%.o,$(notdir $(APP)))

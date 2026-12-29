@@ -8,6 +8,7 @@ struct Settings {
   bool hasLocation = false;
   bool metric = false;   // km, km/h and metres instead of nm, knots and feet
   bool phosphor = true;  // aircraft appear and fade with the sweep
+  bool outlines = true;  // country borders and coasts
   char feedUrl[161] = "";  // empty: adsb.fi, with adsb.lol as backup
 };
 

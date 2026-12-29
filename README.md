@@ -88,7 +88,7 @@ to the data source.
 | Double-click while selecting | `d` | Track the selected aircraft, or stop tracking it |
 | Double-click while zooming | `d` | Stop tracking |
 | Turn while selecting | `+` / `-` | Next / previous aircraft, nearest first |
-| Hold | `h` | Options: units, sweep effect, settings page address |
+| Hold | `h` | Options: units, sweep effect, outlines, settings page address |
 | Hold while selecting | `h` | Photo of the aircraft; click to close |
 
 Colours show altitude: amber below 10,000 ft, cyan below 25,000 ft, pink above,
@@ -116,6 +116,13 @@ category is unknown.
 Photos come from [airport-data.com](https://airport-data.com), found by registration or
 else by ICAO address, and are shown with the photographer's name. They belong to their
 photographers. Nothing is stored. Aircraft updates pause while a photo loads.
+
+## Country outlines
+
+Borders are grey, coasts blue. They can be switched off in the options or on the settings page.
+The map covers the whole world except Antarctica, comes from [Natural Earth](https://www.naturalearthdata.com)
+(public domain) and is accurate to about 1 to 2 km. Borders are as Natural Earth draws them, also where
+countries disagree. `tools/map/make_map.py` makes the map file.
 
 ## Sweep effect
 

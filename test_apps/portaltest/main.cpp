@@ -42,6 +42,8 @@ static void tests(void*) {
          "value=km selected");
   expect("sweep is kept", true, save, "ssid=x&pass=1&loc=1,2&sweep=off", nullptr, 400,
          "value=off selected");
+  expect("outlines are kept", true, save, "ssid=x&pass=1&loc=1,2&outlines=off", nullptr, 400,
+         "<option value=on>On</option><option value=off selected");
   Serial.printf("portal test done, %d failed, lowest heap %lu\n", failures,
                 (unsigned long)ESP.getMinFreeHeap());
   vTaskDelete(nullptr);

@@ -10,7 +10,7 @@ void begin();
 void loop();
 State state();
 const Settings& settings();
-void setDisplay(bool metric, bool phosphor);  // remembered across restarts
+void setDisplay(bool metric, bool phosphor, bool outlines);  // remembered across restarts
 bool phoneJoined();             // during setup: a phone is on the radar's WiFi
 const char* setupPassword();
 const char* setupReason();      // why setup is showing, may be empty

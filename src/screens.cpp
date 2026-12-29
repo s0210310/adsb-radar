@@ -72,8 +72,8 @@ void menu(lgfx::LGFX_Sprite& g, const char* const* lines, int count, int highlig
   g.setTextColor(palette::GREEN);
   g.drawString("Options", CX, 38, &lgfx::fonts::FreeSansBold9pt7b);
   for (int i = 0; i < count; i++) {
-    int y = 78 + i * 32;
-    if (i == highlighted) g.fillRoundRect(CX - 84, y - 14, 168, 28, 6, palette::RING);
+    int y = 76 + i * 28;
+    if (i == highlighted) g.fillRoundRect(CX - 84, y - 13, 168, 26, 6, palette::RING);
     g.setTextColor(palette::WHITE);
     g.drawString(lines[i], CX, y, &lgfx::fonts::Font2);
   }

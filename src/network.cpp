@@ -55,6 +55,7 @@ void load() {
   current.hasLocation = p.isKey("lat") && p.isKey("lon");
   current.metric = p.getBool("metric", false);
   current.phosphor = p.getBool("phosphor", true);
+  current.outlines = p.getBool("outlines", true);
   current.lat = p.getFloat("lat", 0);
   current.lon = p.getFloat("lon", 0);
   p.end();
@@ -68,13 +69,14 @@ void store(const Settings& s) {
   p.putString("feed", s.feedUrl);
   p.putBool("metric", s.metric);
   p.putBool("phosphor", s.phosphor);
+  p.putBool("outlines", s.outlines);
   p.putFloat("lat", s.lat);
   p.putFloat("lon", s.lon);
   p.end();
 }
 
 void sendForm(int code, const String& error, const String& ssid, const String& location,
-              bool metric, bool phosphor, const String& feedUrl) {
+              bool metric, bool phosphor, bool outlines, const String& feedUrl) {
   String page = PAGE_HEAD;
   if (error.length()) page += "<p class=err>" + escape(error) + "</p>";
   page += "<form method=post action=/save><label for=s>WiFi network</label>";
@@ -95,6 +97,10 @@ void sendForm(int code, const String& error, const String& ssid, const String& l
           "<option value=on>On: aircraft fade after the beam passes</option>"
           "<option value=off" + String(phosphor ? "" : " selected") +
           ">Off: aircraft always bright</option></select>"
+          "<label for=o>Country outlines</label><select id=o name=outlines>"
+          "<option value=on>On</option>"
+          "<option value=off" + String(outlines ? "" : " selected") +
+          ">Off</option></select>"
           "<details><summary>Advanced</summary><label for=f>Own data source</label>"
           "<input id=f name=feed maxlength=160 autocapitalize=off value=\"" + escape(feedUrl) + "\">"
           "<small>Leave empty for adsb.fi. {lat}, {lon} and {dist} are filled in.</small></details>"
@@ -111,7 +117,7 @@ void handleRoot() {
   String location;
   if (current.hasLocation) location = String(current.lat, 5) + ", " + String(current.lon, 5);
   sendForm(200, reason, current.ssid, location, current.metric, current.phosphor,
-           current.feedUrl);
+           current.outlines, current.feedUrl);
 }
 
 void handleSave() {
@@ -127,6 +133,7 @@ void handleSave() {
   Settings s;
   s.metric = server.arg("units") == "km";
   s.phosphor = server.arg("sweep") != "off";
+  s.outlines = server.arg("outlines") != "off";
   String error;
   bool keepPassword = pass.isEmpty() && ssid == current.ssid;
   if (ssid.isEmpty() || ssid.length() > 32) error = "Choose a WiFi network.";
@@ -137,7 +144,7 @@ void handleSave() {
   else if (feedUrl.length() > 160 || (feedUrl.length() && !validFeedUrl(feedUrl.c_str())))
     error = "The data source must be a web address starting with http:// or https://.";
   if (error.length()) {
-    sendForm(400, error, ssid, loc, s.metric, s.phosphor, feedUrl);
+    sendForm(400, error, ssid, loc, s.metric, s.phosphor, s.outlines, feedUrl);
     return;
   }
   strlcpy(s.ssid, ssid.c_str(), sizeof(s.ssid));
@@ -256,13 +263,15 @@ void loop() {
 
 State state() { return now; }
 const Settings& settings() { return current; }
-void setDisplay(bool metric, bool phosphor) {
+void setDisplay(bool metric, bool phosphor, bool outlines) {
   current.metric = metric;
   current.phosphor = phosphor;
+  current.outlines = outlines;
   Preferences p;
   p.begin("radar", false);
   p.putBool("metric", metric);
   p.putBool("phosphor", phosphor);
+  p.putBool("outlines", outlines);
   p.end();
 }
 bool phoneJoined() { return now == State::Setup && WiFi.softAPgetStationNum() > 0; }

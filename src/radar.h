@@ -1,5 +1,6 @@
 #pragma once
 #include "aircraft.h"
+#include "outline.h"
 #include "tracks.h"
 
 namespace lgfx { inline namespace v1 { class LGFX_Sprite; } }
@@ -23,6 +24,10 @@ class Radar {
   void setMetric(bool metric) { metric_ = metric; }
   // Phosphor: aircraft light up where the sweep passes them, then fade.
   void setPhosphor(bool on) { phosphor_ = on; }
+  // Country borders and coastlines; needs a map.
+  void setMap(const uint8_t* data, size_t size) { outline_.setMap(data, size); }
+  void setOutlines(bool on) { outlines_ = on; }
+  int outlinePoints() const { return outline_.size(); }
   int range() const;       // in the units on screen: nm or km
   float rangeNm() const;
   int fetchNm(const AircraftList& list, uint32_t nowMs) const;  // reaches the tracked one
@@ -59,6 +64,7 @@ class Radar {
   char selectedHex_[8] = "";
   char followedHex_[8] = "";
   bool phosphor_ = false;
+  bool outlines_ = true;
 
   struct Painted {
     uint32_t id, ms;
@@ -68,4 +74,5 @@ class Radar {
   uint32_t lastPaintMs_ = 0;
   Blip blips_[MAX_AIRCRAFT];  // scratch, too big for the stack
   Tracks tracks_;
+  Outline outline_;
 };

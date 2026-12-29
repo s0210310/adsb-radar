@@ -16,6 +16,9 @@
 static RadarDisplay tft;
 static lgfx::LGFX_Sprite frame(&tft);
 static Radar radar;
+// assets/map.bin, see platformio.ini
+extern const uint8_t mapStart[] asm("_binary_assets_map_bin_start");
+extern const uint8_t mapEnd[] asm("_binary_assets_map_bin_end");
 static AircraftList aircraft;
 
 // The picture is drawn in two halves that share one buffer of 28.8 KB. A full one would
@@ -71,21 +74,22 @@ static Input readInput() {
 }
 
 // What differs between the real radar and the demo.
-static void saveDisplay(bool metric, bool phosphor);
+static void saveDisplay();
 static void showAddress();
 static void trackingStarted(const char* hex);
 
-static bool metric = false, phosphor = true;
+static bool metric = false, phosphor = true, outlines = true;
 static bool menuOpen = false;
 
 static void applyDisplay() {
   radar.setMetric(metric);
   radar.setPhosphor(phosphor);
+  radar.setOutlines(outlines);
 }
 
 // Options menu. Returns false when it is closed and the radar should be drawn.
 static bool runMenu(const Input& in) {
-  enum { UNITS, SWEEP, ADDRESS, CLOSE, COUNT };
+  enum { UNITS, SWEEP, OUTLINES, ADDRESS, CLOSE, COUNT };
   bool& open = menuOpen;
   static bool addressOpen = false;
   static int line = 0;
@@ -103,12 +107,14 @@ static bool runMenu(const Input& in) {
     if (pressed) {
       if (line == UNITS) metric = !metric;
       if (line == SWEEP) phosphor = !phosphor;
+      if (line == OUTLINES) outlines = !outlines;
       if (line == ADDRESS) addressOpen = true;
       if (line == CLOSE) open = false;
-      if (line == UNITS || line == SWEEP) {
+      if (line == UNITS || line == SWEEP || line == OUTLINES) {
         applyDisplay();
-        saveDisplay(metric, phosphor);
-        Serial.printf("units %s, sweep effect %s\n", radar.distanceUnit(), phosphor ? "on" : "off");
+        saveDisplay();
+        Serial.printf("units %s, sweep effect %s, outlines %s\n", radar.distanceUnit(),
+                      phosphor ? "on" : "off", outlines ? "on" : "off");
       }
       if (!open) return true;  // this click must not reach the radar as well
     }
@@ -116,6 +122,7 @@ static bool runMenu(const Input& in) {
   if (!open) return false;
   const char* lines[COUNT] = {metric ? "Units: km" : "Units: nautical",
                               phosphor ? "Sweep effect: on" : "Sweep effect: off",
+                              outlines ? "Outlines: on" : "Outlines: off",
                               "Settings page", "Close"};
   screens::menu(frame, lines, COUNT, line);
   return true;
@@ -196,7 +203,7 @@ static void runRadar(const Input& in, uint32_t now) {
 }
 
 #ifdef SIMULATE
-static void saveDisplay(bool, bool) {}
+static void saveDisplay() {}
 static void showAddress() { screens::message(frame, "Demo", "No settings page", "Click to close"); }
 static void trackingStarted(const char*) {}
 
@@ -218,7 +225,7 @@ static void update(const Input& in, uint32_t now) {
   runRadar(in, now);
 }
 #else
-static void saveDisplay(bool m, bool p) { network::setDisplay(m, p); }
+static void saveDisplay() { network::setDisplay(metric, phosphor, outlines); }
 
 static void showAddress() {
   String ip = WiFi.localIP().toString();
@@ -267,6 +274,7 @@ static void update(const Input& in, uint32_t now) {
     radar.setHome(s.lat, s.lon);
     metric = s.metric;
     phosphor = s.phosphor;
+    outlines = s.outlines;
     applyDisplay();
     feed::begin(s, (int)ceilf(radar.rangeNm()));
   }
@@ -294,6 +302,7 @@ void setup() {
     Serial.println("ERROR: could not allocate the frame buffer");
     while (true) delay(1000);
   }
+  radar.setMap(mapStart, mapEnd - mapStart);
   encoder::begin();
   startSource();
 }

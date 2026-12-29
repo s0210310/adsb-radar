@@ -505,6 +505,84 @@ static void testHalves(lgfx::LGFX_Sprite& whole, F draw) {
   free(buffer);
 }
 
+// Country outlines, against the real map file
+static void testOutline(lgfx::LGFX_Sprite& g) {
+  static std::string map = slurp("../../assets/map.bin");
+  auto data = [](const std::string& s) { return (const uint8_t*)s.data(); };
+  static Outline o;
+  o.setMap(data(map), map.size());
+
+  // Nearest line of a kind to a place, in km, seen from a radar at that place
+  auto distance = [&](float lat, float lon, bool coast) {
+    o.prepare(lat, lon, 25, 115);
+    float best = 1e9;
+    o.each([&](int x0, int y0, int x1, int y1, bool c) {
+      if (c != coast) return;
+      float dx = x1 - x0, dy = y1 - y0;
+      float t = std::max(0.0f, std::min(1.0f, -(x0 * dx + y0 * dy) / (dx * dx + dy * dy)));
+      best = std::min(best, hypotf(x0 + t * dx, y0 + t * dy));
+    });
+    return best * 25 * 1.852f / 115;
+  };
+  CHECK(distance(50.7547f, 6.0208f, false) < 2.5f);    // where BE, NL and DE meet; the source is 1.8 off
+  CHECK(distance(51.2350f, 2.9130f, true) < 2);        // Ostend
+  CHECK(distance(49.0f, -100.0f, false) < 1);          // US and Canada: a long straight line
+  CHECK(distance(-34.0f, 18.35f, true) < 4);           // Cape Town
+  CHECK(distance(50.9014f, 4.4844f, false) > 30);      // Brussels: far from any border
+
+  // Everywhere: inside the circle, never out of space for good, and finished quickly
+  int most = 0, pieces = 0;
+  for (int lat = -90; lat <= 90; lat += 6)
+    for (int lon = -180; lon <= 180; lon += 6) {
+      o.prepare(lat, lon, 108, 115);
+      int n = 0;
+      o.each([&](int x0, int y0, int x1, int y1, bool) {
+        n++;
+        if (x0 * x0 + y0 * y0 > 117 * 117 || x1 * x1 + y1 * y1 > 117 * 117) failures++;
+      });
+      if (o.size() > most) most = o.size(), pieces = n;
+    }
+  printf("outlines: at most %d of %d points, %d pieces\n", most, Outline::MAX_POINTS, pieces);
+  CHECK(most > 500 && most < Outline::MAX_POINTS - 3);
+  // Across the date line: the same coast (Fiji) from both sides
+  o.prepare(-16.8f, 179.9f, 50, 115);
+  int west = o.size();
+  o.prepare(-16.8f, -179.9f, 50, 115);
+  CHECK(west > 20 && o.size() > 20);
+
+  // A missing or damaged file must not crash
+  for (size_t cut : {(size_t)0, (size_t)3, (size_t)4, (size_t)9, map.size() / 2 + 1}) {
+    static std::string part;
+    part = map.substr(0, cut);
+    o.setMap(data(part), part.size());
+    o.prepare(50.9f, 4.5f, 108, 115);
+  }
+
+  static AircraftList real;
+  parse(slurp("sample-ac.json"), real);
+  static Radar radar, off;
+  for (Radar* r : {&radar, &off}) {
+    r->setHome(HOME_LAT, HOME_LON);
+    r->setMetric(true);
+    r->setMap(data(map), map.size());
+  }
+  for (int range : {50, 100, 200}) {
+    testHalves(g, [&](lgfx::LGFX_Sprite& c) { radar.draw(c, real, 102700); });
+    radar.draw(g, real, 102700);
+    save(g, ("outline-" + std::to_string(range)).c_str());
+    radar.turn(1, real, 102700);
+  }
+  auto count = [&](uint32_t colour) {
+    int n = 0;
+    for (int i = 0; i < 240 * 240; i++) n += ((uint8_t*)g.getBuffer())[i] == colour;
+    return n;
+  };
+  CHECK(count(palette::BORDER) > 100 && count(palette::COAST) > 100);
+  off.setOutlines(false);
+  off.draw(g, real, 102700);
+  CHECK(!count(palette::BORDER) && !count(palette::COAST));
+}
+
 int main(int argc, char** argv) {
   outDir = argc > 1 ? argv[1] : ".";
   lgfx::LGFX_Sprite g;
@@ -553,8 +631,9 @@ int main(int argc, char** argv) {
   testTrace(g);
   testPhosphor(g);
   testFollow(g);
-  const char* lines[] = {"Units: km", "Sweep effect: on", "Settings page", "Close"};
-  screens::menu(g, lines, 4, 1);
+  testOutline(g);
+  const char* lines[] = {"Units: km", "Sweep effect: on", "Outlines: on", "Settings page", "Close"};
+  screens::menu(g, lines, 5, 1);
   save(g, "menu");
   testParser(g);
   screens::qr(g, "1. Scan to set up", "WIFI:T:WPA;S:adsb-radar;P:12345678;;", "adsb-radar", "key 12345678");

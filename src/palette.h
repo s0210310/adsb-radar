@@ -11,7 +11,7 @@ constexpr int FADE_STEPS = 48;   // per aircraft colour
 constexpr int SWEEP_STEPS = 16;
 
 enum : uint32_t {
-  BLACK, WHITE, RING, GREEN, BEAM, WARNING,
+  BLACK, WHITE, RING, GREEN, BEAM, WARNING, BORDER, COAST,
   SWEEP,                                // brightest first
   LOW_ALT = SWEEP + SWEEP_STEPS,        // each followed by its own fade
   MID_ALT = LOW_ALT + FADE_STEPS,
