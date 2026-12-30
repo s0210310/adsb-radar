@@ -186,9 +186,6 @@ The display goes in with its pins at the top. The encoder goes in with its legs 
 the small tab on its front fits one of the two slots. To open the case, take out the four outer screws and
 pull the base out backwards and slightly down.
 
-The ESP32 posts and the display hole spacing were corrected after the last print. The corrected parts
-have not been printed yet.
-
 ## Licence
 
 - Code: MIT, see [LICENSE](LICENSE)
