@@ -7,6 +7,8 @@ as backup. adsb.fi is for personal, non-commercial use only.
 
 ![The finished radar](docs/radar.jpg)
 
+The printed case, with more photos and a video, is also on [MakerWorld](https://makerworld.com/en/models/3967674-plane-radar-with-knob-live-flights-on-esp32).
+
 ## Hardware
 
 - ESP32-WROOM-32D dev board, 30 pins, USB-C (marked HW-394)
