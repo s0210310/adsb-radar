@@ -171,10 +171,11 @@ turning adjusts the counter and backlight, and a long press resets the counter.
 ## Case
 
 `case/case.scad` is the case for OpenSCAD: a shell, a base with the back wall, and a knob.
-All sizes are at the top of the file. Those under "Estimated from photos" are not measured yet.
+All sizes are at the top of the file. They fit the boards listed above; other boards may differ, so print
+the fit test first.
 Ready-made files are in `case/stl`, already turned the right way up for printing; no supports needed.
 
-Print `fit_test.stl` first. It is the upper part of the front, 10 mm deep: check that the display
+`fit_test.stl` is the upper part of the front, 10 mm deep: check that the display
 holes line up, the picture is centred in the window and the board clears the top wall. Correct the sizes
 in `case.scad` if not, and export the parts again (set `part`, F6, F7).
 

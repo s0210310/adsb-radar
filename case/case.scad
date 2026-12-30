@@ -18,12 +18,12 @@ thread_l       = 6.82;
 shaft_d        = 6.0;   // over the ribs (5.7 between them)
 click          = 1.0;   // the shaft moves this far when pressed
 
-/* [Estimated from photos] */
-glass_d        = 35.6;  // display glass, across
+/* [Checked by printing] */
+glass_d        = 35.6;  // display glass, across (only for the preview)
 glass_offset   = 1.2;   // from the first test print: centre of the glass is this far below the centre of the 4 holes (pins at top)
 glass_shift    = 0.25;  // and this far to the left, seen from the front
 disp_above     = 22.3;  // from the first test print: centre of the holes to the board edge at the pins
-usb_overhang   = 2;     // USB-C socket sticks out past the board
+usb_overhang   = 2;     // USB-C socket sticks out past the board (only for the preview)
 shaft_l        = 19.8;  // front of the encoder body to the tip of the shaft
 tab_r          = 6.3;   // small tab on the front of the encoder: distance from the shaft
 
